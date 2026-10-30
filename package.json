@@ -1,0 +1,9 @@
+{
+  "name": "ctenarsky-list-backend",
+  "version": "0.1.0",
+  "description": "Backend Čtenářského listu (ACAP Úkol 3): entity Kniha 1-N Zápis, JSON úložiště, Node.js + Express",
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js", "smoke": "node src/smoke.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "express": "^4.21.0" }
+}

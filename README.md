@@ -1,0 +1,49 @@
+# Čtenářský list – backend (ACAP Úkol 3)
+
+Node.js + Express, úložiště = JSON soubory v `data/` (simulace DB dle konzultace Realizace). Dvě entity: **Kniha** 1–N **Zápis**. Veřejné API bez přihlášení.
+
+Start: `npm install && npm start` (port 3000, `PORT` přepíše). Ověření: `npm run smoke`.
+
+## Checklist zadání (Úkol 3, 10 b, termín 13. 12. 2026 23:59)
+- [x] Právě dvě propojené entity z Business Modelu (Kniha, Zápis) – `src/schemas.js`
+- [x] Bez registrace / oprávnění
+- [x] Node.js + Express (rozhodnutí Jana 30. 10. 2026)
+- [x] CRUD obou entit – `src/abl/`
+- [x] Validace dtoIn: warning `unsupportedKeys`, error `invalidDtoIn`, defaulty – `src/validation.js`
+- [x] DAO vrstva nad JSON soubory – `src/dao/jsonStore.js`
+- [ ] Diagram schémat v uuBml Draw (Jan/agent na stránce kroku)
+- [ ] Popis schémat, DAO metod a příkazů na stránce kroku (podklad níže)
+- [ ] Repozitář v GitHub Classroom + odkaz na ZAČÁTEK úkolu (Jan)
+- [ ] Odeslat řešení (výhradně Jan)
+
+## DAO metody (`JsonDao`)
+| Name | Description |
+|---|---|
+| create(item) -> item | Uloží položku s novým `id` (UUID). |
+| get(id) -> item \| null | Vrátí položku podle `id`. |
+| list(filter) -> item[] | Vrátí položky vyhovující filtru. |
+| update(id, patch) -> item \| null | Sloučí patch do položky. |
+| remove(id) -> boolean | Smaže položku. |
+| removeWhere(predicate) -> number | Smaže všechny vyhovující (kaskáda Kniha → Zápisy). |
+
+## Příkazy
+Chybový prefix: `ctenarsky-list/{entity}/{command}/`. Odpověď vždy obsahuje `uuAppErrorMap`.
+
+| Command | HTTP | URL | dtoIn | Chyby |
+|---|---|---|---|---|
+| book/create | POST | /book/create | nazev*, autor*, isbn, rok, popis, obalkaUrl, stav (default `chci_precist`) | invalidDtoIn, W: unsupportedKeys |
+| book/get | GET | /book/get?id= | id* | invalidDtoIn, bookNotFound |
+| book/list | GET | /book/list?stav= | stav (precteno/rozecteno/chci_precist) | invalidDtoIn |
+| book/update | POST | /book/update | id*, ostatní atributy knihy | invalidDtoIn, bookNotFound |
+| book/delete | POST | /book/delete | id* (smaže i zápisy) | invalidDtoIn, bookNotFound |
+| entry/create | POST | /entry/create | knihaId*, hodnoceni* (1–5), datum (YYYY-MM-DD, default dnes), poznamka | invalidDtoIn, bookNotFound |
+| entry/list | GET | /entry/list?knihaId= | knihaId* | invalidDtoIn, bookNotFound |
+| entry/update | POST | /entry/update | id*, hodnoceni, datum, poznamka | invalidDtoIn, entryNotFound |
+| entry/delete | POST | /entry/delete | id* | invalidDtoIn, entryNotFound |
+
+`book/get` vrací knihu se `zapisy` a `prumerneHodnoceni`; `book/list` vrací `itemList` s `prumerneHodnoceni`.
+
+## Algoritmus příkazů (společný)
+1. Validace dtoIn: 1.1 `validateDtoIn` podle schématu; 1.2 klíče navíc → Warning `unsupportedKeys` `{unsupportedKeyList}`; 1.3 chyby → Error `invalidDtoIn` `{invalidTypeKeyMap, invalidValueKeyMap, missingKeyMap}`; 1.4 chybějící klíče s defaultem doplnit.
+2. Práce s DAO (existence knihy/zápisu → `bookNotFound` / `entryNotFound`; delete knihy kaskádově smaže zápisy).
+3. Return dtoOut + `uuAppErrorMap`.
