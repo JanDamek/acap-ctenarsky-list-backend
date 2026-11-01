@@ -20,6 +20,7 @@ spec:
           image: registry.damek-soft.eu/jandamek/ctenarsky-list-backend:latest
           imagePullPolicy: Always
           ports: [{containerPort: 3000}]
+          resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {cpu: 500m, memory: 256Mi}}
           readinessProbe: {httpGet: {path: /book/list, port: 3000}}
           volumeMounts: [{name: data, mountPath: /app/data}]
       volumes:
