@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: ctenarsky-list-data, namespace: architektura-cloudovych-aplikaci}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 100Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ctenarsky-list-backend, namespace: architektura-cloudovych-aplikaci}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: ctenarsky-list-backend}}
+  template:
+    metadata: {labels: {app: ctenarsky-list-backend}}
+    spec:
+      containers:
+        - name: backend
+          image: registry.damek-soft.eu/jandamek/ctenarsky-list-backend:latest
+          imagePullPolicy: Always
+          ports: [{containerPort: 3000}]
+          readinessProbe: {httpGet: {path: /book/list, port: 3000}}
+          volumeMounts: [{name: data, mountPath: /app/data}]
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: ctenarsky-list-data}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: ctenarsky-list-backend, namespace: architektura-cloudovych-aplikaci}
+spec:
+  selector: {app: ctenarsky-list-backend}
+  ports: [{port: 80, targetPort: 3000}]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: {name: ctenarsky-list-backend, namespace: architektura-cloudovych-aplikaci}
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: acap.lan.mazlusek.com
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: ctenarsky-list-backend, port: {number: 80}}}}
