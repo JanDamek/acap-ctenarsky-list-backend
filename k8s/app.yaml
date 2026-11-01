@@ -43,4 +43,5 @@ spec:
     - host: acap.lan.mazlusek.com
       http:
         paths:
-          - {path: /, pathType: Prefix, backend: {service: {name: ctenarsky-list-backend, port: {number: 80}}}}
+          - {path: /book, pathType: Prefix, backend: {service: {name: ctenarsky-list-backend, port: {number: 80}}}}
+          - {path: /entry, pathType: Prefix, backend: {service: {name: ctenarsky-list-backend, port: {number: 80}}}}
