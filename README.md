@@ -45,6 +45,6 @@ Chybový prefix: `ctenarsky-list/{entity}/{command}/`. Odpověď vždy obsahuje 
 `book/get` vrací knihu se `zapisy`, `pocetZapisu` a `prumerneHodnoceni`; `book/list` vrací `itemList` s `pocetZapisu` a `prumerneHodnoceni`. `book/lookupIsbn` načte metadata z veřejných knižních API (Open Library, Google Books; volitelně `GOOGLE_BOOKS_API_KEY`) a vrací `isbn`, `nazev`, `autor`, `rok`, `popis`, `obalkaUrl` (jen nalezené) – nic neukládá. `obalkaUrl` musí být http(s) URL.
 
 ## Algoritmus příkazů (společný)
-1. Validace dtoIn: 1.1 `validateDtoIn` podle schématu; 1.2 klíče navíc → Warning `unsupportedKeys` `{unsupportedKeyList}`; 1.3 chyby → Error `invalidDtoIn` `{invalidTypeKeyMap, invalidValueKeyMap, missingKeyMap}`; 1.4 chybějící klíče s defaultem doplnit.
+1. Validace dtoIn: 1.1 `validateDtoIn` podle schématu; 1.2 klíče navíc → Warning `unsupportedKeys` `{unsupportedKeyList}`; 1.3 chyby → Error `invalidDtoIn` `{invalidTypeKeyMap, invalidValueKeyMap, missingKeyMap}`; 1.4 textové hodnoty se ořežou o okolní mezery; 1.5 chybějící klíče s defaultem doplnit (datum zápisu = dnešní datum v Europe/Prague).
 2. Práce s DAO (existence knihy/zápisu → `bookNotFound` / `entryNotFound`; delete knihy kaskádově smaže zápisy).
 3. Return dtoOut + `uuAppErrorMap`.

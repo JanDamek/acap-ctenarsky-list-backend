@@ -3,7 +3,8 @@ const { validateDtoIn } = require("../validation");
 const schemas = require("../schemas");
 
 const entryNotFound = (id) => new UseCaseError(404, "entryNotFound", "Entry does not exist.", { id });
-const today = () => new Date().toISOString().slice(0, 10);
+const TIME_ZONE = "Europe/Prague";
+const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: TIME_ZONE });
 
 module.exports = (bookDao, entryDao) => ({
   create(raw) {

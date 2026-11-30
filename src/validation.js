@@ -52,7 +52,7 @@ function validateDtoIn(dtoIn, schema) {
     const problem = checkField(spec, value);
     if (problem === "type") invalidTypeKeyMap[key] = `Expected ${spec.type}.`;
     else if (problem === "value") invalidValueKeyMap[key] = "The value is out of the allowed range or format.";
-    else result[key] = value;
+    else result[key] = typeof value === "string" ? value.trim() : value;
   }
   if ([invalidTypeKeyMap, invalidValueKeyMap, missingKeyMap].some((m) => Object.keys(m).length)) {
     throw new UseCaseError(400, "invalidDtoIn", "DtoIn is not valid.", { invalidTypeKeyMap, invalidValueKeyMap, missingKeyMap });
