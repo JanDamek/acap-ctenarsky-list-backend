@@ -45,3 +45,20 @@ spec:
         paths:
           - {path: /book, pathType: Prefix, backend: {service: {name: ctenarsky-list-backend, port: {number: 80}}}}
           - {path: /entry, pathType: Prefix, backend: {service: {name: ctenarsky-list-backend, port: {number: 80}}}}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ctenarsky-list-backend-public
+  namespace: architektura-cloudovych-aplikaci
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [architektura-cloudovych-aplikaci.damek-soft.eu]
+      secretName: acap-public-tls
+  rules:
+    - host: architektura-cloudovych-aplikaci.damek-soft.eu
+      http:
+        paths:
+          - {path: /book, pathType: Prefix, backend: {service: {name: ctenarsky-list-backend, port: {number: 80}}}}
+          - {path: /entry, pathType: Prefix, backend: {service: {name: ctenarsky-list-backend, port: {number: 80}}}}
