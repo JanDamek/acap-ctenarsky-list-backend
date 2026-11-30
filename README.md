@@ -50,7 +50,7 @@ Chybový prefix: `ctenarsky-list/{entity}/{command}/`. Odpověď vždy obsahuje 
 3. Return dtoOut + `uuAppErrorMap`.
 
 ## Úložiště
-Data jsou uložena v JSON souborech (`data/book.json`, `data/entry.json`) na perzistentním svazku (PVC) v Kubernetes. Důvody:
-- **Zadání:** úkol vyžaduje JSON úložiště, které podle konzultace Realizace simuluje databázi.
+Data jsou uložena v JSON souborech (`data/books.json`, `data/entries.json`) na perzistentním svazku (PVC) v Kubernetes. Důvody:
+- **Zadání:** zadání požaduje jen „úložiště dat“; JSON soubory jako v ukázkovém projektu kurzu jsou jednoduché a pro rozsah aplikace postačují.
 - **Abstrakce DAO:** ABL vrstva (`src/abl/`) nikdy nesahá na soubory, pracuje jen přes metody `JsonDao` (create/get/list/update/remove/removeWhere). JSON úložiště lze proto vyměnit za MongoDB nebo PostgreSQL implementací stejného rozhraní bez zásahu do ABL, validace i API.
 - **Obrázky:** obálky se neukládají jako binární data ani soubory na disk, ukládá se jen odkaz (`obalkaUrl`, http/https URL) na obrázek u poskytovatele. Úložiště tak zůstává malé a bez správy souborů.
