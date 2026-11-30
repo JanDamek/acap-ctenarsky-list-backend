@@ -41,18 +41,6 @@ spec:
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
-metadata: {name: ctenarsky-list-backend, namespace: architektura-cloudovych-aplikaci}
-spec:
-  ingressClassName: nginx
-  rules:
-    - host: acap.lan.mazlusek.com
-      http:
-        paths:
-          - {path: /book, pathType: Prefix, backend: {service: {name: ctenarsky-list-backend, port: {number: 80}}}}
-          - {path: /entry, pathType: Prefix, backend: {service: {name: ctenarsky-list-backend, port: {number: 80}}}}
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
 metadata:
   name: ctenarsky-list-backend-public
   namespace: architektura-cloudovych-aplikaci
