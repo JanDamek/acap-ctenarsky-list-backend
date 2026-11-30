@@ -1,8 +1,8 @@
 # Čtenářský list – backend (ACAP Úkol 3)
 
-Node.js + Express, úložiště = JSON soubory v `data/` (simulace DB dle konzultace Realizace). Dvě entity: **Kniha** 1–N **Zápis**. Veřejné API bez přihlášení.
+Node.js + Express, výchozí úložiště = JSON soubory v `data/` (dle ukázek z přednášek), volitelně MongoDB (`STORAGE=mongo`). Dvě entity: **Kniha** 1–N **Zápis**. Veřejné API bez přihlášení.
 
-Start: `npm install && npm start` (port 3000, `PORT` přepíše). Ověření: `npm run smoke`.
+Start: `npm install && npm start` (port 3000, `PORT` přepíše). Ověření: `npm run smoke`. Demo data: `BASE_URL=http://localhost:3000 npm run seed` (přes API, idempotentní, nic nepřepisuje).
 
 ## Checklist zadání (Úkol 3, 10 b, termín 13. 12. 2026 23:59)
 - [x] Právě dvě propojené entity z Business Modelu (Kniha, Zápis) – `src/schemas.js`
@@ -10,37 +10,39 @@ Start: `npm install && npm start` (port 3000, `PORT` přepíše). Ověření: `n
 - [x] Node.js + Express (rozhodnutí Jana 30. 10. 2026)
 - [x] CRUD obou entit – `src/abl/`
 - [x] Validace dtoIn: warning `unsupportedKeys`, error `invalidDtoIn`, defaulty – `src/validation.js`
-- [x] DAO vrstva nad JSON soubory – `src/dao/jsonStore.js`
+- [x] DAO vrstva nad JSON soubory (`src/dao/jsonStore.js`) a alternativně MongoDB (`src/dao/mongoStore.js`), volba `STORAGE`
 - [x] Diagram schémat (Kniha 1:N Zápis) na stránce kroku
 - [x] Popis schémat, DAO metod a příkazů na stránce kroku
 - [ ] Repozitář v GitHub Classroom + odkaz na ZAČÁTEK úkolu (Jan)
 - [ ] Odeslat řešení (výhradně Jan)
 
-## DAO metody (`JsonDao`)
+## DAO metody (`JsonDao`, `MongoDao` – stejné rozhraní, všechny metody jsou async)
 | Name | Description |
 |---|---|
 | create(item) -> item | Uloží položku s novým `id` (UUID). |
 | get(id) -> item \| null | Vrátí položku podle `id`. |
-| list(filter) -> item[] | Vrátí položky vyhovující filtru. |
-| update(id, patch) -> item \| null | Sloučí patch do položky. |
+| list(query) -> item[] | Vrátí položky, které mají všechny atributy z `query` (prázdný dotaz = vše). |
+| update(id, patch) -> item \| null | Sloučí patch do položky; klíč s hodnotou `undefined` atribut odstraní. |
 | remove(id) -> boolean | Smaže položku. |
-| removeWhere(predicate) -> number | Smaže všechny vyhovující (kaskáda Kniha → Zápisy). |
+| removeWhere(query) -> number | Smaže všechny vyhovující (kaskáda Kniha → Zápisy). |
 
 ## Příkazy
 Chybový prefix: `ctenarsky-list/{entity}/{command}/`. Odpověď vždy obsahuje `uuAppErrorMap`.
 
 | Command | HTTP | URL | dtoIn | Chyby |
 |---|---|---|---|---|
-| book/create | POST | /book/create | nazev*, autor*, isbn (ISBN-10/13, číslice a pomlčky), rok, popis, obalkaUrl, stav (default `chci_precist`) | invalidDtoIn, W: unsupportedKeys |
+| book/create | POST | /book/create | nazev*, autor*, isbn (ISBN-10/13, číslice a pomlčky), rok, popis, obalkaUrl, stav (default `chci_precist`), zanr | invalidDtoIn, W: unsupportedKeys |
 | book/get | GET | /book/get?id= | id* | invalidDtoIn, bookNotFound |
-| book/list | GET | /book/list?stav= | stav (precteno/rozecteno/chci_precist) | invalidDtoIn |
+| book/list | GET | /book/list?stav=&zanr= | stav (precteno/rozecteno/chci_precist), zanr (viz níže) | invalidDtoIn |
 | book/lookupIsbn | GET | /book/lookupIsbn?isbn= | isbn* (ISBN-10/13) | invalidDtoIn, isbnNotFound, isbnServiceUnavailable |
-| book/update | POST | /book/update | id*, ostatní atributy knihy (`null` u isbn, rok, popis, obalkaUrl hodnotu smaže) | invalidDtoIn, bookNotFound |
+| book/update | POST | /book/update | id*, ostatní atributy knihy (`null` u isbn, rok, popis, obalkaUrl, zanr hodnotu smaže) | invalidDtoIn, bookNotFound |
 | book/delete | POST | /book/delete | id* (smaže i zápisy) | invalidDtoIn, bookNotFound |
-| entry/create | POST | /entry/create | knihaId*, hodnoceni* (1–5), datum (existující datum YYYY-MM-DD, default dnes), poznamka | invalidDtoIn, bookNotFound |
+| entry/create | POST | /entry/create | knihaId*, hodnoceni* (1–5), datum (existující datum YYYY-MM-DD, nesmí být v budoucnosti, default dnes), poznamka | invalidDtoIn, bookNotFound |
 | entry/list | GET | /entry/list?knihaId= | knihaId* | invalidDtoIn, bookNotFound |
-| entry/update | POST | /entry/update | id*, hodnoceni, datum, poznamka | invalidDtoIn, entryNotFound |
+| entry/update | POST | /entry/update | id*, hodnoceni, datum (stejná pravidla jako při vytvoření), poznamka | invalidDtoIn, entryNotFound |
 | entry/delete | POST | /entry/delete | id* | invalidDtoIn, entryNotFound |
+
+Žánr `zanr` je nepovinný, povolené hodnoty: `beletrie`, `fantasy`, `scifi`, `detektivka`, `thriller`, `horor`, `romance`, `historicky`, `biografie`, `naucna`, `pro_deti`, `poezie`, `humor`, `jine`. Filtry `stav` a `zanr` v `book/list` lze kombinovat. Zápisy (`zapisy`, `entry/list`) jsou řazeny od nejnovějšího data.
 
 `book/get` vrací knihu se `zapisy`, `pocetZapisu` a `prumerneHodnoceni`; `book/list` vrací `itemList` s `pocetZapisu` a `prumerneHodnoceni`. `book/lookupIsbn` načte metadata paralelně z veřejných knižních API bez klíče (obalkyknih.cz pro české tituly, Open Library, Google Books; volitelně `GOOGLE_BOOKS_API_KEY`), odpovědi sloučí po polích (dřívější zdroj má přednost, obálka a popis mohou pocházet z jiného zdroje; chybí-li obálka, zkusí se ještě Open Library Covers) a vrací `isbn`, `nazev`, `autor`, `rok`, `popis`, `obalkaUrl` (jen nalezené) – nic neukládá. `isbnNotFound` (404) = alespoň jeden zdroj odpověděl a ISBN nezná; `isbnServiceUnavailable` (502) = selhaly všechny zdroje (např. vyčerpaná kvóta 429). `obalkaUrl` musí být http(s) URL.
 
@@ -50,7 +52,14 @@ Chybový prefix: `ctenarsky-list/{entity}/{command}/`. Odpověď vždy obsahuje 
 3. Return dtoOut + `uuAppErrorMap`.
 
 ## Úložiště
-Data jsou uložena v JSON souborech (`data/books.json`, `data/entries.json`) na perzistentním svazku (PVC) v Kubernetes. Důvody:
-- **Zadání:** zadání požaduje jen „úložiště dat“; JSON soubory jako v ukázkovém projektu kurzu jsou jednoduché a pro rozsah aplikace postačují.
-- **Abstrakce DAO:** ABL vrstva (`src/abl/`) nikdy nesahá na soubory, pracuje jen přes metody `JsonDao` (create/get/list/update/remove/removeWhere). JSON úložiště lze proto vyměnit za MongoDB nebo PostgreSQL implementací stejného rozhraní bez zásahu do ABL, validace i API.
+Úložiště se volí proměnnou prostředí `STORAGE`:
+
+| STORAGE | Implementace | Konfigurace |
+|---|---|---|
+| `fs` (výchozí) | `src/dao/jsonStore.js` – JSON soubory `data/books.json`, `data/entries.json` | `DATA_DIR` (výchozí `./data`; v Kubernetes perzistentní svazek PVC) |
+| `mongo` | `src/dao/mongoStore.js` – MongoDB, oficiální ovladač `mongodb` | `MONGODB_URI` (povinné), `MONGODB_DB` (výchozí `ctenarsky_list`) |
+
+- **JSON soubory jen podle přednášek:** zadání požaduje jen „úložiště dat“ a ukázky z kurzu používají JSON soubory, proto jsou výchozí a nasazené. Nejsou to produkční řešení: každá operace čte a přepisuje celý soubor, nejsou indexy, filtrování probíhá v paměti aplikace a nelze bezpečně provozovat více replik.
+- **Produkčně MongoDB (nebo PostgreSQL):** dokumenty jsou JSON-nativní, filtrování a vyhledávání běží na serveru (s indexy), schéma je flexibilní (nepovinné atributy knihy nevyžadují migraci) a služba může běžet ve více replikách. `MongoDao` implementuje stejné rozhraní jako `JsonDao` (ABL, validace i API se nemění). Pozor: MongoDB implementace byla ověřena načtením a atrapou kolekce, ne proti běžící databázi; v clusteru není nasazena žádná MongoDB, nasazení používá `fs`.
+- **Abstrakce DAO:** ABL vrstva (`src/abl/`) nikdy nesahá na úložiště přímo, pracuje jen přes DAO metody výše; implementaci vybírá `createDaos` v `src/dao/index.js`.
 - **Obrázky:** obálky se neukládají jako binární data ani soubory na disk, ukládá se jen odkaz (`obalkaUrl`, http/https URL) na obrázek u poskytovatele. Úložiště tak zůstává malé a bez správy souborů.

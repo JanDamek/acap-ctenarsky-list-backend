@@ -1,5 +1,5 @@
 const express = require("express");
-const { JsonDao } = require("./dao/jsonStore");
+const { createFsDaos } = require("./dao");
 const { UseCaseError, ERROR_PREFIX } = require("./errors");
 const booksAbl = require("./abl/books");
 const entriesAbl = require("./abl/entries");
@@ -9,9 +9,8 @@ const COMMANDS = {
   entry: { create: "post", list: "get", update: "post", delete: "post" },
 };
 
-function createApp(dataDir, isbnLookup) {
-  const bookDao = new JsonDao("books", dataDir);
-  const entryDao = new JsonDao("entries", dataDir);
+function createApp({ daos, isbnLookup } = {}) {
+  const { bookDao, entryDao } = daos ?? createFsDaos();
   const abl = { book: booksAbl(bookDao, entryDao, isbnLookup), entry: entriesAbl(bookDao, entryDao) };
   const app = express();
   app.use(express.json());

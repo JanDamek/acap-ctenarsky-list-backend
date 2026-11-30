@@ -1,4 +1,5 @@
 const { UseCaseError } = require("./errors");
+const { today } = require("./dates");
 
 const TYPES = {
   string: (v) => typeof v === "string",
@@ -24,6 +25,7 @@ function checkField(spec, value) {
   if (spec.pattern && !spec.pattern.test(value)) return "value";
   if (spec.isbn && !isValidIsbn(value)) return "value";
   if (spec.isoDate && !isRealDate(value)) return "value";
+  if (spec.notFuture && value > today()) return "value";
   return null;
 }
 
