@@ -5,23 +5,23 @@ const booksAbl = require("./abl/books");
 const entriesAbl = require("./abl/entries");
 
 const COMMANDS = {
-  book: { create: "post", get: "get", list: "get", update: "post", delete: "post" },
+  book: { create: "post", get: "get", list: "get", lookupIsbn: "get", update: "post", delete: "post" },
   entry: { create: "post", list: "get", update: "post", delete: "post" },
 };
 
-function createApp(dataDir) {
+function createApp(dataDir, isbnLookup) {
   const bookDao = new JsonDao("books", dataDir);
   const entryDao = new JsonDao("entries", dataDir);
-  const abl = { book: booksAbl(bookDao, entryDao), entry: entriesAbl(bookDao, entryDao) };
+  const abl = { book: booksAbl(bookDao, entryDao, isbnLookup), entry: entriesAbl(bookDao, entryDao) };
   const app = express();
   app.use(express.json());
 
   for (const [entity, commands] of Object.entries(COMMANDS)) {
     for (const [command, method] of Object.entries(commands)) {
-      app[method](`/${entity}/${command}`, (req, res, next) => {
+      app[method](`/${entity}/${command}`, async (req, res, next) => {
         try {
           const dtoIn = method === "get" ? req.query : req.body;
-          const { dtoOut, warnings } = abl[entity][command](dtoIn);
+          const { dtoOut, warnings } = await abl[entity][command](dtoIn);
           res.json({ ...dtoOut, uuAppErrorMap: Object.fromEntries(warnings.map((w) => [`${ERROR_PREFIX}${entity}/${command}/${w.code}`, { type: "warning", ...w }])) });
         } catch (e) {
           next(Object.assign(e, { command: `${entity}/${command}` }));

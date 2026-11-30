@@ -31,17 +31,18 @@ Chybový prefix: `ctenarsky-list/{entity}/{command}/`. Odpověď vždy obsahuje 
 
 | Command | HTTP | URL | dtoIn | Chyby |
 |---|---|---|---|---|
-| book/create | POST | /book/create | nazev*, autor*, isbn, rok, popis, obalkaUrl, stav (default `chci_precist`) | invalidDtoIn, W: unsupportedKeys |
+| book/create | POST | /book/create | nazev*, autor*, isbn (ISBN-10/13, číslice a pomlčky), rok, popis, obalkaUrl, stav (default `chci_precist`) | invalidDtoIn, W: unsupportedKeys |
 | book/get | GET | /book/get?id= | id* | invalidDtoIn, bookNotFound |
 | book/list | GET | /book/list?stav= | stav (precteno/rozecteno/chci_precist) | invalidDtoIn |
-| book/update | POST | /book/update | id*, ostatní atributy knihy | invalidDtoIn, bookNotFound |
+| book/lookupIsbn | GET | /book/lookupIsbn?isbn= | isbn* (ISBN-10/13) | invalidDtoIn, isbnNotFound, isbnServiceUnavailable |
+| book/update | POST | /book/update | id*, ostatní atributy knihy (`null` u isbn, rok, popis, obalkaUrl hodnotu smaže) | invalidDtoIn, bookNotFound |
 | book/delete | POST | /book/delete | id* (smaže i zápisy) | invalidDtoIn, bookNotFound |
 | entry/create | POST | /entry/create | knihaId*, hodnoceni* (1–5), datum (existující datum YYYY-MM-DD, default dnes), poznamka | invalidDtoIn, bookNotFound |
 | entry/list | GET | /entry/list?knihaId= | knihaId* | invalidDtoIn, bookNotFound |
 | entry/update | POST | /entry/update | id*, hodnoceni, datum, poznamka | invalidDtoIn, entryNotFound |
 | entry/delete | POST | /entry/delete | id* | invalidDtoIn, entryNotFound |
 
-`book/get` vrací knihu se `zapisy` a `prumerneHodnoceni`; `book/list` vrací `itemList` s `prumerneHodnoceni`.
+`book/get` vrací knihu se `zapisy`, `pocetZapisu` a `prumerneHodnoceni`; `book/list` vrací `itemList` s `pocetZapisu` a `prumerneHodnoceni`. `book/lookupIsbn` načte metadata z veřejných knižních API (Open Library, Google Books; volitelně `GOOGLE_BOOKS_API_KEY`) a vrací `isbn`, `nazev`, `autor`, `rok`, `popis`, `obalkaUrl` (jen nalezené) – nic neukládá. `obalkaUrl` musí být http(s) URL.
 
 ## Algoritmus příkazů (společný)
 1. Validace dtoIn: 1.1 `validateDtoIn` podle schématu; 1.2 klíče navíc → Warning `unsupportedKeys` `{unsupportedKeyList}`; 1.3 chyby → Error `invalidDtoIn` `{invalidTypeKeyMap, invalidValueKeyMap, missingKeyMap}`; 1.4 chybějící klíče s defaultem doplnit.

@@ -6,6 +6,9 @@ const TYPES = {
   integer: (v) => Number.isInteger(v),
 };
 
+const ISBN_DIGITS = /^(\d{9}[\dX]|\d{13})$/;
+const isValidIsbn = (value) => /^[\dX-]+$/.test(value) && ISBN_DIGITS.test(value.replaceAll("-", ""));
+
 const isRealDate = (value) => {
   const parsed = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value);
@@ -19,6 +22,7 @@ function checkField(spec, value) {
   if (spec.min !== undefined && value < spec.min) return "value";
   if (spec.max !== undefined && value > spec.max) return "value";
   if (spec.pattern && !spec.pattern.test(value)) return "value";
+  if (spec.isbn && !isValidIsbn(value)) return "value";
   if (spec.isoDate && !isRealDate(value)) return "value";
   return null;
 }
