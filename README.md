@@ -42,9 +42,15 @@ Chybový prefix: `ctenarsky-list/{entity}/{command}/`. Odpověď vždy obsahuje 
 | entry/update | POST | /entry/update | id*, hodnoceni, datum, poznamka | invalidDtoIn, entryNotFound |
 | entry/delete | POST | /entry/delete | id* | invalidDtoIn, entryNotFound |
 
-`book/get` vrací knihu se `zapisy`, `pocetZapisu` a `prumerneHodnoceni`; `book/list` vrací `itemList` s `pocetZapisu` a `prumerneHodnoceni`. `book/lookupIsbn` načte metadata z veřejných knižních API (Open Library, Google Books; volitelně `GOOGLE_BOOKS_API_KEY`) a vrací `isbn`, `nazev`, `autor`, `rok`, `popis`, `obalkaUrl` (jen nalezené) – nic neukládá. `obalkaUrl` musí být http(s) URL.
+`book/get` vrací knihu se `zapisy`, `pocetZapisu` a `prumerneHodnoceni`; `book/list` vrací `itemList` s `pocetZapisu` a `prumerneHodnoceni`. `book/lookupIsbn` načte metadata paralelně z veřejných knižních API bez klíče (obalkyknih.cz pro české tituly, Open Library, Google Books; volitelně `GOOGLE_BOOKS_API_KEY`), odpovědi sloučí po polích (dřívější zdroj má přednost, obálka a popis mohou pocházet z jiného zdroje; chybí-li obálka, zkusí se ještě Open Library Covers) a vrací `isbn`, `nazev`, `autor`, `rok`, `popis`, `obalkaUrl` (jen nalezené) – nic neukládá. `isbnNotFound` (404) = alespoň jeden zdroj odpověděl a ISBN nezná; `isbnServiceUnavailable` (502) = selhaly všechny zdroje (např. vyčerpaná kvóta 429). `obalkaUrl` musí být http(s) URL.
 
 ## Algoritmus příkazů (společný)
 1. Validace dtoIn: 1.1 `validateDtoIn` podle schématu; 1.2 klíče navíc → Warning `unsupportedKeys` `{unsupportedKeyList}`; 1.3 chyby → Error `invalidDtoIn` `{invalidTypeKeyMap, invalidValueKeyMap, missingKeyMap}`; 1.4 textové hodnoty se ořežou o okolní mezery; 1.5 chybějící klíče s defaultem doplnit (datum zápisu = dnešní datum v Europe/Prague).
 2. Práce s DAO (existence knihy/zápisu → `bookNotFound` / `entryNotFound`; delete knihy kaskádově smaže zápisy).
 3. Return dtoOut + `uuAppErrorMap`.
+
+## Úložiště
+Data jsou uložena v JSON souborech (`data/book.json`, `data/entry.json`) na perzistentním svazku (PVC) v Kubernetes. Důvody:
+- **Zadání:** úkol vyžaduje JSON úložiště, které podle konzultace Realizace simuluje databázi.
+- **Abstrakce DAO:** ABL vrstva (`src/abl/`) nikdy nesahá na soubory, pracuje jen přes metody `JsonDao` (create/get/list/update/remove/removeWhere). JSON úložiště lze proto vyměnit za MongoDB nebo PostgreSQL implementací stejného rozhraní bez zásahu do ABL, validace i API.
+- **Obrázky:** obálky se neukládají jako binární data ani soubory na disk, ukládá se jen odkaz (`obalkaUrl`, http/https URL) na obrázek u poskytovatele. Úložiště tak zůstává malé a bez správy souborů.
