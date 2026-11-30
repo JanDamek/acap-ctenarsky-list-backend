@@ -59,10 +59,10 @@ Chybový prefix: `ctenarsky-list/{entity}/{command}/`. Odpověď vždy obsahuje 
 | `fs` (výchozí) | `src/dao/jsonStore.js` – JSON soubory `data/books.json`, `data/entries.json` | `DATA_DIR` (výchozí `./data`; v Kubernetes perzistentní svazek PVC) |
 | `mongo` | `src/dao/mongoStore.js` – MongoDB, oficiální ovladač `mongodb` | `MONGODB_URI` (povinné), `MONGODB_DB` (výchozí `ctenarsky_list`) |
 
-- **Nasazené demo běží na MongoDB (`STORAGE=mongo`):** backend se připojuje ke sdílené MongoDB na serveru NAS mimo Kubernetes (databáze `ctenarsky_list`, vlastní uživatel s právem `readWrite` jen na tuto databázi); přístupový řetězec `MONGODB_URI` je v Kubernetes Secretu `acap-mongo`, nikoli v repozitáři. Důvod: aplikace je prezentovaná a běží v Kubernetes, kde nechci držet perzistenci v podu, proto data leží v databázi mimo cluster. Data zůstávají po restartu aplikace.
+- **Nasazené demo běží na MongoDB (`STORAGE=mongo`):** MongoDB není součástí Kubernetes, je to externí databázový server mimo cluster; aplikace je prezentovaná a běží v Kubernetes, kde nechci držet perzistenci v podu. Připojení se předává přes `MONGODB_URI`.
 - **Řešení nad JSON soubory je také odevzdáno:** `src/dao/jsonStore.js` (`STORAGE=fs`, výchozí bez konfigurace) zůstává v repozitáři jako plnohodnotná druhá varianta podle ukázek z přednášek; přepnutí je jen změna proměnné prostředí, ABL ani API se nemění.
 - **MongoDB DAO:** `MongoDao` implementuje stejné rozhraní jako `JsonDao`; ověřen proti MongoDB 7.0 (ovladač `mongodb` 6.x), všechny příkazy obou entit dávají stejné odpovědi jako `STORAGE=fs`.
-- **Spuštění proti MongoDB:** `docker run -d --name mongo -p 27017:27017 mongo:7` a poté `STORAGE=mongo MONGODB_URI=mongodb://localhost:27017 npm start`. V Kubernetes se `MONGODB_URI` předává přes Secret (`acap-mongo`), databáze běží mimo cluster.
+- **Spuštění proti MongoDB:** `docker run -d --name mongo -p 27017:27017 mongo:7` a poté `STORAGE=mongo MONGODB_URI=mongodb://localhost:27017 npm start`.
 - **Abstrakce DAO:** ABL vrstva (`src/abl/`) nikdy nesahá na úložiště přímo, pracuje jen přes DAO metody výše; implementaci vybírá `createDaos` v `src/dao/index.js`.
 - **Obrázky:** obálky se neukládají jako binární data ani soubory na disk, ukládá se jen odkaz (`obalkaUrl`, http/https URL) na obrázek u poskytovatele. Úložiště tak zůstává malé a bez správy souborů.
 
