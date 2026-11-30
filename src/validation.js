@@ -6,6 +6,11 @@ const TYPES = {
   integer: (v) => Number.isInteger(v),
 };
 
+const isRealDate = (value) => {
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value);
+};
+
 function checkField(spec, value) {
   if (!TYPES[spec.type](value)) return "type";
   if (spec.type === "string" && spec.maxLength && value.length > spec.maxLength) return "value";
@@ -14,6 +19,7 @@ function checkField(spec, value) {
   if (spec.min !== undefined && value < spec.min) return "value";
   if (spec.max !== undefined && value > spec.max) return "value";
   if (spec.pattern && !spec.pattern.test(value)) return "value";
+  if (spec.isoDate && !isRealDate(value)) return "value";
   return null;
 }
 

@@ -11,8 +11,8 @@ Start: `npm install && npm start` (port 3000, `PORT` přepíše). Ověření: `n
 - [x] CRUD obou entit – `src/abl/`
 - [x] Validace dtoIn: warning `unsupportedKeys`, error `invalidDtoIn`, defaulty – `src/validation.js`
 - [x] DAO vrstva nad JSON soubory – `src/dao/jsonStore.js`
-- [ ] Diagram schémat v uuBml Draw (Jan/agent na stránce kroku)
-- [ ] Popis schémat, DAO metod a příkazů na stránce kroku (podklad níže)
+- [x] Diagram schémat (Kniha 1:N Zápis) na stránce kroku
+- [x] Popis schémat, DAO metod a příkazů na stránce kroku
 - [ ] Repozitář v GitHub Classroom + odkaz na ZAČÁTEK úkolu (Jan)
 - [ ] Odeslat řešení (výhradně Jan)
 
@@ -36,7 +36,7 @@ Chybový prefix: `ctenarsky-list/{entity}/{command}/`. Odpověď vždy obsahuje 
 | book/list | GET | /book/list?stav= | stav (precteno/rozecteno/chci_precist) | invalidDtoIn |
 | book/update | POST | /book/update | id*, ostatní atributy knihy | invalidDtoIn, bookNotFound |
 | book/delete | POST | /book/delete | id* (smaže i zápisy) | invalidDtoIn, bookNotFound |
-| entry/create | POST | /entry/create | knihaId*, hodnoceni* (1–5), datum (YYYY-MM-DD, default dnes), poznamka | invalidDtoIn, bookNotFound |
+| entry/create | POST | /entry/create | knihaId*, hodnoceni* (1–5), datum (existující datum YYYY-MM-DD, default dnes), poznamka | invalidDtoIn, bookNotFound |
 | entry/list | GET | /entry/list?knihaId= | knihaId* | invalidDtoIn, bookNotFound |
 | entry/update | POST | /entry/update | id*, hodnoceni, datum, poznamka | invalidDtoIn, entryNotFound |
 | entry/delete | POST | /entry/delete | id* | invalidDtoIn, entryNotFound |

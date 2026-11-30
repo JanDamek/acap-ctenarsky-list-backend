@@ -12,7 +12,7 @@ const bookFields = {
 };
 
 const entryFields = {
-  datum: { type: "string", pattern: /^\d{4}-\d{2}-\d{2}$/ },
+  datum: { type: "string", pattern: /^\d{4}-\d{2}-\d{2}$/, isoDate: true },
   hodnoceni: { type: "integer", min: 1, max: 5 },
   poznamka: { type: "string", maxLength: 2000 },
 };
