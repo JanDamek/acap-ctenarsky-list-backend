@@ -15,6 +15,7 @@ spec:
   template:
     metadata: {labels: {app: ctenarsky-list-backend}}
     spec:
+      dnsConfig: {options: [{name: ndots, value: "1"}]}
       containers:
         - name: backend
           image: registry.damek-soft.eu/jandamek/ctenarsky-list-backend:latest
