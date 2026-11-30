@@ -7,14 +7,14 @@ Start: `npm install && npm start` (port 3000, `PORT` přepíše). Ověření: `n
 ## Checklist zadání (Úkol 3, 10 b, termín 13. 12. 2026 23:59)
 - [x] Právě dvě propojené entity z Business Modelu (Kniha, Zápis) – `src/schemas.js`
 - [x] Bez registrace / oprávnění
-- [x] Node.js + Express (rozhodnutí Jana 30. 10. 2026)
+- [x] Node.js + Express
 - [x] CRUD obou entit – `src/abl/`
 - [x] Validace dtoIn: warning `unsupportedKeys`, error `invalidDtoIn`, defaulty – `src/validation.js`
 - [x] DAO vrstva nad JSON soubory (`src/dao/jsonStore.js`) a alternativně MongoDB (`src/dao/mongoStore.js`), volba `STORAGE`
 - [x] Diagram schémat (Kniha 1:N Zápis) na stránce kroku
 - [x] Popis schémat, DAO metod a příkazů na stránce kroku
-- [ ] Repozitář v GitHub Classroom + odkaz na ZAČÁTEK úkolu (Jan)
-- [ ] Odeslat řešení (výhradně Jan)
+- [ ] Repozitář v GitHub Classroom + odkaz na ZAČÁTEK úkolu
+- [ ] Odeslat řešení
 
 ## DAO metody (`JsonDao`, `MongoDao` – stejné rozhraní, všechny metody jsou async)
 | Name | Description |
@@ -59,7 +59,7 @@ Chybový prefix: `ctenarsky-list/{entity}/{command}/`. Odpověď vždy obsahuje 
 | `fs` (výchozí) | `src/dao/jsonStore.js` – JSON soubory `data/books.json`, `data/entries.json` | `DATA_DIR` (výchozí `./data`; v Kubernetes perzistentní svazek PVC) |
 | `mongo` | `src/dao/mongoStore.js` – MongoDB, oficiální ovladač `mongodb` | `MONGODB_URI` (povinné), `MONGODB_DB` (výchozí `ctenarsky_list`) |
 
-- **Nasazené demo běží na MongoDB (`STORAGE=mongo`):** backend se připojuje ke sdílené MongoDB na serveru NAS mimo Kubernetes (databáze `ctenarsky_list`, vlastní uživatel s právem `readWrite` jen na tuto databázi); přístupový řetězec `MONGODB_URI` je v Kubernetes Secretu `acap-mongo`, nikoli v repozitáři. Důvod: pro demo je jednodušší a robustnější přistupovat k databázi přes síť než řešit perzistenci na souborovém systému kontejneru (restart nebo přeplánování poda bez svazku data ztratí a JSON soubory nelze bezpečně sdílet mezi replikami). Data zůstávají po restartu aplikace.
+- **Nasazené demo běží na MongoDB (`STORAGE=mongo`):** backend se připojuje ke sdílené MongoDB na serveru NAS mimo Kubernetes (databáze `ctenarsky_list`, vlastní uživatel s právem `readWrite` jen na tuto databázi); přístupový řetězec `MONGODB_URI` je v Kubernetes Secretu `acap-mongo`, nikoli v repozitáři. Důvod: aplikace je prezentovaná a běží v Kubernetes, kde nechci držet perzistenci v podu (restart nebo přeplánování poda bez svazku data ztratí a JSON soubory nelze bezpečně sdílet mezi replikami), proto data leží v databázi mimo cluster. Data zůstávají po restartu aplikace.
 - **Řešení nad JSON soubory je také odevzdáno:** `src/dao/jsonStore.js` (`STORAGE=fs`, výchozí bez konfigurace) zůstává v repozitáři jako plnohodnotná druhá varianta podle ukázek z přednášek; přepnutí je jen změna proměnné prostředí, ABL ani API se nemění. Nevýhody FS varianty: každá operace čte a přepisuje celý soubor, nejsou indexy, filtrování běží v paměti aplikace a nelze bezpečně provozovat více replik.
 - **Proč MongoDB:** dokumenty jsou JSON-nativní, filtrování a vyhledávání běží na serveru (s indexy), schéma je flexibilní (nepovinné atributy knihy nevyžadují migraci) a služba může běžet ve více replikách. `MongoDao` implementuje stejné rozhraní jako `JsonDao`; ověřen proti MongoDB 7.0 (ovladač `mongodb` 6.x), všechny příkazy obou entit dávají stejné odpovědi jako `STORAGE=fs`.
 - **Spuštění proti MongoDB:** `docker run -d --name mongo -p 27017:27017 mongo:7` a poté `STORAGE=mongo MONGODB_URI=mongodb://localhost:27017 npm start`. V Kubernetes se `MONGODB_URI` předává přes Secret (`acap-mongo`), databáze běží mimo cluster.
