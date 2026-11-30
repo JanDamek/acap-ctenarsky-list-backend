@@ -4,18 +4,6 @@ Node.js + Express, výchozí úložiště = JSON soubory v `data/` (dle ukázek 
 
 Start: `npm install && npm start` (port 3000, `PORT` přepíše). Ověření: `npm run smoke`. Demo data: `BASE_URL=http://localhost:3000 npm run seed` (přes API, idempotentní, nic nepřepisuje).
 
-## Checklist zadání (Úkol 3, 10 b, termín 13. 12. 2026 23:59)
-- [x] Právě dvě propojené entity z Business Modelu (Kniha, Zápis) – `src/schemas.js`
-- [x] Bez registrace / oprávnění
-- [x] Node.js + Express
-- [x] CRUD obou entit – `src/abl/`
-- [x] Validace dtoIn: warning `unsupportedKeys`, error `invalidDtoIn`, defaulty – `src/validation.js`
-- [x] DAO vrstva nad JSON soubory (`src/dao/jsonStore.js`) a alternativně MongoDB (`src/dao/mongoStore.js`), volba `STORAGE`
-- [x] Diagram schémat (Kniha 1:N Zápis) na stránce kroku
-- [x] Popis schémat, DAO metod a příkazů na stránce kroku
-- [ ] Repozitář v GitHub Classroom + odkaz na ZAČÁTEK úkolu
-- [ ] Odeslat řešení
-
 ## DAO metody (`JsonDao`, `MongoDao` – stejné rozhraní, všechny metody jsou async)
 | Name | Description |
 |---|---|
