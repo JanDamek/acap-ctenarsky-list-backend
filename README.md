@@ -1,58 +1,58 @@
-# Čtenářský list – backend (ACAP Úkol 3)
+# Reader list - backend
 
-Node.js + Express, výchozí úložiště = JSON soubory v `data/` (dle ukázek z přednášek), volitelně MongoDB (`STORAGE=mongo`). Dvě entity: **Kniha** 1–N **Zápis**. Veřejné API bez přihlášení.
+Node.js + Express. Default storage = JSON files in `data/` (as in the lecture samples), optionally MongoDB (`STORAGE=mongo`). Two entities: **Book** 1-N **Entry**. Public API without authentication.
 
-Start: `npm install && npm start` (port 3000, `PORT` přepíše). Ověření: `npm run smoke`. Demo data: `BASE_URL=http://localhost:3000 npm run seed` (přes API, idempotentní, nic nepřepisuje).
+Start: `npm install && npm start` (port 3000, override with `PORT`). Verification: `npm run smoke`. Demo data: `BASE_URL=http://localhost:3000 npm run seed` (through the API, idempotent, never overwrites anything).
 
-## DAO metody (`JsonDao`, `MongoDao` – stejné rozhraní, všechny metody jsou async)
+## DAO methods (`JsonDao`, `MongoDao` - same interface, all methods are async)
 | Name | Description |
 |---|---|
-| create(item) -> item | Uloží položku s novým `id` (UUID). |
-| get(id) -> item \| null | Vrátí položku podle `id`. |
-| list(query) -> item[] | Vrátí položky, které mají všechny atributy z `query` (prázdný dotaz = vše). |
-| update(id, patch) -> item \| null | Sloučí patch do položky; klíč s hodnotou `undefined` atribut odstraní. |
-| remove(id) -> boolean | Smaže položku. |
-| removeWhere(query) -> number | Smaže všechny vyhovující (kaskáda Kniha → Zápisy). |
+| create(item) -> item | Stores the item under a new `id` (UUID). |
+| get(id) -> item \| null | Returns the item by `id`. |
+| list(query) -> item[] | Returns items having all attributes from `query` (empty query = all). |
+| update(id, patch) -> item \| null | Merges the patch into the item; a key with value `undefined` removes the attribute. |
+| remove(id) -> boolean | Deletes the item. |
+| removeWhere(query) -> number | Deletes all matching items (cascade Book -> Entries). |
 
-## Příkazy
-Chybový prefix: `ctenarsky-list/{entity}/{command}/`. Odpověď vždy obsahuje `uuAppErrorMap`.
+## Commands
+Error prefix: `reader-list/{entity}/{command}/`. The response always contains `uuAppErrorMap`.
 
-| Command | HTTP | URL | dtoIn | Chyby |
+| Command | HTTP | URL | dtoIn | Errors |
 |---|---|---|---|---|
-| book/create | POST | /book/create | nazev*, autor*, isbn (ISBN-10/13, číslice a pomlčky), rok, popis, obalkaUrl, stav (default `chci_precist`), zanr | invalidDtoIn, W: unsupportedKeys |
+| book/create | POST | /book/create | title*, author*, isbn (ISBN-10/13, digits and hyphens), year, description, coverUrl, state (default `want_to_read`), genre | invalidDtoIn, W: unsupportedKeys |
 | book/get | GET | /book/get?id= | id* | invalidDtoIn, bookNotFound |
-| book/list | GET | /book/list?stav=&zanr= | stav (precteno/rozecteno/chci_precist), zanr (viz níže) | invalidDtoIn |
+| book/list | GET | /book/list?state=&genre= | state (read/reading/want_to_read), genre (see below) | invalidDtoIn |
 | book/lookupIsbn | GET | /book/lookupIsbn?isbn= | isbn* (ISBN-10/13) | invalidDtoIn, isbnNotFound, isbnServiceUnavailable |
-| book/update | POST | /book/update | id*, ostatní atributy knihy (`null` u isbn, rok, popis, obalkaUrl, zanr hodnotu smaže) | invalidDtoIn, bookNotFound |
-| book/delete | POST | /book/delete | id* (smaže i zápisy) | invalidDtoIn, bookNotFound |
-| entry/create | POST | /entry/create | knihaId*, hodnoceni* (1–5), datum (existující datum YYYY-MM-DD, nesmí být v budoucnosti, default dnes), poznamka | invalidDtoIn, bookNotFound |
-| entry/list | GET | /entry/list?knihaId= | knihaId* | invalidDtoIn, bookNotFound |
-| entry/update | POST | /entry/update | id*, hodnoceni, datum (stejná pravidla jako při vytvoření), poznamka | invalidDtoIn, entryNotFound |
+| book/update | POST | /book/update | id*, other book attributes (`null` for isbn, year, description, coverUrl, genre removes the value) | invalidDtoIn, bookNotFound |
+| book/delete | POST | /book/delete | id* (also deletes the entries) | invalidDtoIn, bookNotFound |
+| entry/create | POST | /entry/create | bookId*, rating* (1-5), date (existing date YYYY-MM-DD, not in the future, default today), note | invalidDtoIn, bookNotFound |
+| entry/list | GET | /entry/list?bookId= | bookId* | invalidDtoIn, bookNotFound |
+| entry/update | POST | /entry/update | id*, rating, date (same rules as on create), note | invalidDtoIn, entryNotFound |
 | entry/delete | POST | /entry/delete | id* | invalidDtoIn, entryNotFound |
 
-Žánr `zanr` je nepovinný, povolené hodnoty: `beletrie`, `fantasy`, `scifi`, `detektivka`, `thriller`, `horor`, `romance`, `historicky`, `biografie`, `naucna`, `pro_deti`, `poezie`, `humor`, `jine`. Filtry `stav` a `zanr` v `book/list` lze kombinovat. Zápisy (`zapisy`, `entry/list`) jsou řazeny od nejnovějšího data.
+The `genre` attribute is optional, allowed values: `fiction`, `fantasy`, `scifi`, `crime`, `thriller`, `horror`, `romance`, `historical`, `biography`, `nonfiction`, `children`, `poetry`, `humor`, `other`. The `state` and `genre` filters in `book/list` can be combined. Entries (`entries`, `entry/list`) are ordered from the newest date.
 
-`book/get` vrací knihu se `zapisy`, `pocetZapisu` a `prumerneHodnoceni`; `book/list` vrací `itemList` s `pocetZapisu` a `prumerneHodnoceni`. `book/lookupIsbn` načte metadata paralelně z veřejných knižních API bez klíče (obalkyknih.cz pro české tituly, Open Library, Google Books; volitelně `GOOGLE_BOOKS_API_KEY`), odpovědi sloučí po polích (dřívější zdroj má přednost, obálka a popis mohou pocházet z jiného zdroje; chybí-li obálka, zkusí se ještě Open Library Covers) a vrací `isbn`, `nazev`, `autor`, `rok`, `popis`, `obalkaUrl` (jen nalezené) – nic neukládá. `isbnNotFound` (404) = alespoň jeden zdroj odpověděl a ISBN nezná; `isbnServiceUnavailable` (502) = selhaly všechny zdroje (např. vyčerpaná kvóta 429). `obalkaUrl` musí být http(s) URL.
+`book/get` returns the book with `entries`, `entryCount` and `averageRating`; `book/list` returns `itemList` with `entryCount` and `averageRating`. `book/lookupIsbn` loads metadata in parallel from public book APIs that need no key (obalkyknih.cz for Czech titles, Open Library, Google Books; optionally `GOOGLE_BOOKS_API_KEY`), merges the answers per field (an earlier source wins, the cover and description may come from another source; when the cover is missing, Open Library Covers is tried as well) and returns `isbn`, `title`, `author`, `year`, `description`, `coverUrl` (only the found ones) - nothing is stored. `isbnNotFound` (404) = at least one source answered and does not know the ISBN; `isbnServiceUnavailable` (502) = all sources failed (e.g. exhausted quota 429). `coverUrl` must be an http(s) URL.
 
-## Algoritmus příkazů (společný)
-1. Validace dtoIn: 1.1 `validateDtoIn` podle schématu; 1.2 klíče navíc → Warning `unsupportedKeys` `{unsupportedKeyList}`; 1.3 chyby → Error `invalidDtoIn` `{invalidTypeKeyMap, invalidValueKeyMap, missingKeyMap}`; 1.4 textové hodnoty se ořežou o okolní mezery; 1.5 chybějící klíče s defaultem doplnit (datum zápisu = dnešní datum v Europe/Prague).
-2. Práce s DAO (existence knihy/zápisu → `bookNotFound` / `entryNotFound`; delete knihy kaskádově smaže zápisy).
+## Common command algorithm
+1. dtoIn validation: 1.1 `validateDtoIn` against the schema; 1.2 extra keys -> Warning `unsupportedKeys` `{unsupportedKeyList}`; 1.3 errors -> Error `invalidDtoIn` `{invalidTypeKeyMap, invalidValueKeyMap, missingKeyMap}`; 1.4 text values are trimmed; 1.5 missing keys with a default are filled in (entry date = today in Europe/Prague).
+2. DAO work (existence of the book/entry -> `bookNotFound` / `entryNotFound`; deleting a book cascades to its entries).
 3. Return dtoOut + `uuAppErrorMap`.
 
-## Úložiště
-Úložiště se volí proměnnou prostředí `STORAGE`:
+## Storage
+The storage is selected with the `STORAGE` environment variable:
 
-| STORAGE | Implementace | Konfigurace |
+| STORAGE | Implementation | Configuration |
 |---|---|---|
-| `fs` (výchozí) | `src/dao/jsonStore.js` – JSON soubory `data/books.json`, `data/entries.json` | `DATA_DIR` (výchozí `./data`; v Kubernetes perzistentní svazek PVC) |
-| `mongo` | `src/dao/mongoStore.js` – MongoDB, oficiální ovladač `mongodb` | `MONGODB_URI` (povinné), `MONGODB_DB` (výchozí `ctenarsky_list`) |
+| `fs` (default) | `src/dao/jsonStore.js` - JSON files `data/books.json`, `data/entries.json` | `DATA_DIR` (default `./data`; a persistent volume in Kubernetes) |
+| `mongo` | `src/dao/mongoStore.js` - MongoDB, official `mongodb` driver | `MONGODB_URI` (required), `MONGODB_DB` (optional, defaults to the database in the connection string) |
 
-- **Nasazené demo běží na MongoDB (`STORAGE=mongo`):** MongoDB není součástí Kubernetes, je to externí databázový server mimo cluster; aplikace je prezentovaná a běží v Kubernetes, kde nechci držet perzistenci v podu. Připojení se předává přes `MONGODB_URI`.
-- **Řešení nad JSON soubory je také odevzdáno:** `src/dao/jsonStore.js` (`STORAGE=fs`, výchozí bez konfigurace) zůstává v repozitáři jako plnohodnotná druhá varianta podle ukázek z přednášek; přepnutí je jen změna proměnné prostředí, ABL ani API se nemění.
-- **MongoDB DAO:** `MongoDao` implementuje stejné rozhraní jako `JsonDao`; ověřen proti MongoDB 7.0 (ovladač `mongodb` 6.x), všechny příkazy obou entit dávají stejné odpovědi jako `STORAGE=fs`.
-- **Spuštění proti MongoDB:** `docker run -d --name mongo -p 27017:27017 mongo:7` a poté `STORAGE=mongo MONGODB_URI=mongodb://localhost:27017 npm start`.
-- **Abstrakce DAO:** ABL vrstva (`src/abl/`) nikdy nesahá na úložiště přímo, pracuje jen přes DAO metody výše; implementaci vybírá `createDaos` v `src/dao/index.js`.
-- **Obrázky:** obálky se neukládají jako binární data ani soubory na disk, ukládá se jen odkaz (`obalkaUrl`, http/https URL) na obrázek u poskytovatele. Úložiště tak zůstává malé a bez správy souborů.
+- **The deployed demo runs on MongoDB (`STORAGE=mongo`):** MongoDB is not part of Kubernetes, it is an external database server outside the cluster; the application runs in Kubernetes, where I do not want persistence inside the pod. The connection is passed via `MONGODB_URI`.
+- **The JSON file solution is submitted as well:** `src/dao/jsonStore.js` (`STORAGE=fs`, the default without configuration) stays in the repository as a full second variant following the lecture samples; switching is only a change of an environment variable, the ABL and the API do not change.
+- **MongoDB DAO:** `MongoDao` implements the same interface as `JsonDao`; verified against MongoDB 7.0 (driver `mongodb` 6.x), all commands of both entities give the same responses as `STORAGE=fs`.
+- **Running against MongoDB:** `docker run -d --name mongo -p 27017:27017 mongo:7` and then `STORAGE=mongo MONGODB_URI=mongodb://localhost:27017/reader_list npm start`.
+- **DAO abstraction:** the ABL layer (`src/abl/`) never touches the storage directly, it works only through the DAO methods above; the implementation is selected by `createDaos` in `src/dao/index.js`.
+- **Images:** covers are not stored as binary data or files on disk, only a link (`coverUrl`, http/https URL) to the image at the provider is stored. The storage stays small and without file management.
 
-## Zabezpečení API (mimo rozsah zadání)
-Zadání požaduje veřejné API bez registrace a oprávnění, proto toto demo žádnou autentizaci ani autorizaci neobsahuje. V reálném (produkčním) nasazení by API bylo standardně zabezpečeno přes OAuth 2.0 / OpenID Connect s externím poskytovatelem identity, například Keycloak: klient (frontend) získá přístupový token (JWT), backend ho na každém požadavku ověří (podpis, platnost, `aud`) a oprávnění vyhodnotí podle rolí/scope, např. čtení veřejně a zápis jen pro přihlášeného vlastníka čtenářského listu. Tato vrstva by se přidala jako Express middleware před ABL bez změny DAO a validace; navíc by se doplnily omezení počtu požadavků (rate limiting) a CORS jen pro známé originy.
+## API security (out of the assignment scope)
+The assignment requires a public API without registration and permissions, so this demo contains no authentication or authorization. In a real (production) deployment the API would be secured through OAuth 2.0 / OpenID Connect with an external identity provider, for example Keycloak: the client (frontend) obtains an access token (JWT), the backend verifies it on every request (signature, validity, `aud`) and evaluates permissions by roles/scopes, e.g. reading public and writing only for the logged-in owner of the reader list. This layer would be added as Express middleware in front of the ABL without changing the DAO and validation; rate limiting and CORS restricted to known origins would be added as well.
