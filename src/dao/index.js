@@ -1,10 +1,8 @@
 const { JsonDao } = require("./jsonStore");
 
-const DEFAULT_MONGO_DB = "ctenarsky_list";
-
 const createFsDaos = (dataDir) => ({ bookDao: new JsonDao("books", dataDir), entryDao: new JsonDao("entries", dataDir) });
 
-function createMongoDaos({ MONGODB_URI, MONGODB_DB = DEFAULT_MONGO_DB }) {
+function createMongoDaos({ MONGODB_URI, MONGODB_DB }) {
   if (!MONGODB_URI) throw new Error("MONGODB_URI is required when STORAGE=mongo.");
   const { MongoClient } = require("mongodb");
   const { MongoDao } = require("./mongoStore");

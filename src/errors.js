@@ -7,6 +7,6 @@ class UseCaseError extends Error {
   }
 }
 
-const ERROR_PREFIX = "ctenarsky-list/";
+const ERROR_PREFIX = "reader-list/";
 
 module.exports = { UseCaseError, ERROR_PREFIX };
