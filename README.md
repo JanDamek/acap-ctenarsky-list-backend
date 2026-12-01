@@ -2,7 +2,7 @@
 
 Node.js + Express. Default storage = JSON files in `data/` (as in the lecture samples), optionally MongoDB (`STORAGE=mongo`). Two entities: **Book** 1-N **Entry**. Public API without authentication.
 
-Start: `npm install && npm start` (port 3000, override with `PORT`). Verification: `npm run smoke`. Demo data: `BASE_URL=http://localhost:3000 npm run seed` (through the API, idempotent, never overwrites anything).
+Start: `npm install && npm start` (port 3000, override with `PORT`). Verification: `npm run smoke`. Demo data (Czech sample books; the web UI is Czech while the API, code and identifiers are English): `BASE_URL=http://localhost:3000 npm run seed` (through the API, idempotent, never overwrites anything).
 
 ## DAO methods (`JsonDao`, `MongoDao` - same interface, all methods are async)
 | Name | Description |
