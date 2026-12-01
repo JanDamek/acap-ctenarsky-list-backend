@@ -52,7 +52,7 @@ const googleBooks = async (isbn) => {
 
 const firstGroup = (html, pattern) => pattern.exec(html)?.[1];
 
-/** Czech union catalogue of covers and annotations (obalkyknih.cz); covers most Czech ISBNs. */
+/** Czech union catalogue of covers and annotations (obalkyknih.cz); covers most Czech ISBNs. The page is parsed by its own Czech markup (labels Autor, Rok, Anotace), which is the third-party site's wording. */
 const obalkyKnih = async (isbn) => {
   const html = await fetchText(`${OBALKY_KNIH_VIEW_URL}?isbn=${isbn}`);
   const title = firstGroup(html, /<h1>([^<]+)<\/h1>/);
