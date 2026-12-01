@@ -10,14 +10,14 @@ const bookNotFound = (id) => new UseCaseError(404, "bookNotFound", "Book does no
 module.exports = (bookDao, entryDao) => ({
   async create(raw) {
     const { dtoIn, warnings } = validateDtoIn(raw, schemas.entryCreate);
-    if (!(await bookDao.get(dtoIn.knihaId))) throw bookNotFound(dtoIn.knihaId);
-    return { dtoOut: await entryDao.create({ datum: today(), ...dtoIn }), warnings };
+    if (!(await bookDao.get(dtoIn.bookId))) throw bookNotFound(dtoIn.bookId);
+    return { dtoOut: await entryDao.create({ date: today(), ...dtoIn }), warnings };
   },
 
   async list(raw) {
     const { dtoIn, warnings } = validateDtoIn(raw, schemas.entryList);
-    if (!(await bookDao.get(dtoIn.knihaId))) throw bookNotFound(dtoIn.knihaId);
-    return { dtoOut: { itemList: newestFirst(await entryDao.list({ knihaId: dtoIn.knihaId })) }, warnings };
+    if (!(await bookDao.get(dtoIn.bookId))) throw bookNotFound(dtoIn.bookId);
+    return { dtoOut: { itemList: newestFirst(await entryDao.list({ bookId: dtoIn.bookId })) }, warnings };
   },
 
   async update(raw) {

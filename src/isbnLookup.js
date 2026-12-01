@@ -28,11 +28,11 @@ const openLibrary = async (isbn) => {
   if (!item) return null;
   const description = typeof item.excerpts?.[0]?.text === "string" ? item.excerpts[0].text : undefined;
   return compact({
-    nazev: [item.title, item.subtitle].filter(Boolean).join(": "),
-    autor: item.authors?.map((a) => a.name).join(", "),
-    rok: toYear(item.publish_date),
-    popis: description,
-    obalkaUrl: httpsUrl(item.cover?.medium ?? item.cover?.large),
+    title: [item.title, item.subtitle].filter(Boolean).join(": "),
+    author: item.authors?.map((a) => a.name).join(", "),
+    year: toYear(item.publish_date),
+    description,
+    coverUrl: httpsUrl(item.cover?.medium ?? item.cover?.large),
   });
 };
 
@@ -42,11 +42,11 @@ const googleBooks = async (isbn) => {
   const info = data.items?.[0]?.volumeInfo;
   if (!info) return null;
   return compact({
-    nazev: [info.title, info.subtitle].filter(Boolean).join(": "),
-    autor: info.authors?.join(", "),
-    rok: toYear(info.publishedDate),
-    popis: info.description,
-    obalkaUrl: httpsUrl(info.imageLinks?.thumbnail ?? info.imageLinks?.smallThumbnail),
+    title: [info.title, info.subtitle].filter(Boolean).join(": "),
+    author: info.authors?.join(", "),
+    year: toYear(info.publishedDate),
+    description: info.description,
+    coverUrl: httpsUrl(info.imageLinks?.thumbnail ?? info.imageLinks?.smallThumbnail),
   });
 };
 
@@ -60,17 +60,17 @@ const obalkyKnih = async (isbn) => {
   const coverId = firstGroup(html, /file\/cover\/(\d+)\/medium/);
   const annotation = firstGroup(html, /<h3[^>]*>Anotace<\/h3>[\s\S]*?<p>([\s\S]*?)<\/p>/);
   return compact({
-    nazev: plainText(title),
-    autor: plainText(firstGroup(html, /<b>Autor: <\/b>([^<]*)/) ?? ""),
-    rok: toYear(firstGroup(html, /<b>Rok: <\/b>([^<]*)/)),
-    popis: annotation && plainText(annotation).slice(0, MAX_DESCRIPTION_LENGTH),
-    obalkaUrl: coverId && `${OBALKY_KNIH_COVER_URL}/${coverId}/medium`,
+    title: plainText(title),
+    author: plainText(firstGroup(html, /<b>Autor: <\/b>([^<]*)/) ?? ""),
+    year: toYear(firstGroup(html, /<b>Rok: <\/b>([^<]*)/)),
+    description: annotation && plainText(annotation).slice(0, MAX_DESCRIPTION_LENGTH),
+    coverUrl: coverId && `${OBALKY_KNIH_COVER_URL}/${coverId}/medium`,
   });
 };
 
 const openLibraryCover = async (isbn) => {
   const url = `${OPEN_LIBRARY_COVER_URL}/${isbn}-M.jpg?default=false`;
-  return fetchWithTimeout(url, { method: "HEAD" }).then(() => ({ obalkaUrl: url }), () => null);
+  return fetchWithTimeout(url, { method: "HEAD" }).then(() => ({ coverUrl: url }), () => null);
 };
 
 const PROVIDERS = [obalkyKnih, openLibrary, googleBooks];
@@ -93,7 +93,7 @@ async function lookupIsbn(isbn, providers = PROVIDERS, coverFallbacks = COVER_FA
     return null;
   }
   const merged = mergeFound(found);
-  if (merged.obalkaUrl) return merged;
+  if (merged.coverUrl) return merged;
   const covers = (await Promise.all(coverFallbacks.map((fallback) => fallback(isbn)))).filter(Boolean);
   return mergeFound([merged, ...covers]);
 }

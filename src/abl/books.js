@@ -4,7 +4,7 @@ const schemas = require("../schemas");
 const { lookupIsbn } = require("../isbnLookup");
 const { newestFirst, summarize, groupByBook } = require("./entryStats");
 
-const CLEARABLE_KEYS = ["isbn", "rok", "popis", "obalkaUrl", "zanr"];
+const CLEARABLE_KEYS = ["isbn", "year", "description", "coverUrl", "genre"];
 const bookNotFound = (id) => new UseCaseError(404, "bookNotFound", "Book does not exist.", { id });
 
 module.exports = (bookDao, entryDao, isbnLookup = lookupIsbn) => ({
@@ -17,8 +17,8 @@ module.exports = (bookDao, entryDao, isbnLookup = lookupIsbn) => ({
     const { dtoIn, warnings } = validateDtoIn(raw, schemas.idOnly);
     const book = await bookDao.get(dtoIn.id);
     if (!book) throw bookNotFound(dtoIn.id);
-    const entries = newestFirst(await entryDao.list({ knihaId: book.id }));
-    return { dtoOut: { ...book, zapisy: entries, ...summarize(entries) }, warnings };
+    const entries = newestFirst(await entryDao.list({ bookId: book.id }));
+    return { dtoOut: { ...book, entries, ...summarize(entries) }, warnings };
   },
 
   async list(raw) {
@@ -51,7 +51,7 @@ module.exports = (bookDao, entryDao, isbnLookup = lookupIsbn) => ({
   async delete(raw) {
     const { dtoIn, warnings } = validateDtoIn(raw, schemas.idOnly);
     if (!(await bookDao.remove(dtoIn.id))) throw bookNotFound(dtoIn.id);
-    const removedEntries = await entryDao.removeWhere({ knihaId: dtoIn.id });
+    const removedEntries = await entryDao.removeWhere({ bookId: dtoIn.id });
     return { dtoOut: { removedEntries }, warnings };
   },
 });

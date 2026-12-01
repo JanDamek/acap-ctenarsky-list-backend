@@ -6,36 +6,36 @@
 const BASE_URL = process.env.BASE_URL || "http://localhost:3000";
 
 const DEMO_BOOKS = [
-  { nazev: "Pán prstenů: Společenstvo prstenu", autor: "J. R. R. Tolkien", rok: 1954, zanr: "fantasy", stav: "precteno",
-    popis: "První díl eposu o cestě Froda a jeho společníků, kteří mají zničit Prsten moci.",
-    zapisy: [{ datum: "2026-03-14", hodnoceni: 5, poznamka: "Skvělé budování světa, jedna z nejlepších knih, co jsem četl." }] },
-  { nazev: "Hobit aneb Cesta tam a zase zpátky", autor: "J. R. R. Tolkien", rok: 1937, zanr: "fantasy", stav: "chci_precist",
-    popis: "Dobrodružství hobita Bilba Pytlíka, který se vydá s trpaslíky získat poklad hlídaný drakem." },
-  { nazev: "Duna", autor: "Frank Herbert", rok: 1965, zanr: "scifi", stav: "precteno",
-    popis: "Epos o poušti planetě Arrakis, koření melanž a boji o moc.",
-    zapisy: [
-      { datum: "2026-05-02", hodnoceni: 5, poznamka: "Politika, ekologie i náboženství v jednom příběhu." },
-      { datum: "2026-09-20", hodnoceni: 4, poznamka: "Při druhém čtení pomalejší začátek, ale stále výborné." },
+  { title: "Pán prstenů: Společenstvo prstenu", author: "J. R. R. Tolkien", year: 1954, genre: "fantasy", state: "read",
+    description: "První díl eposu o cestě Froda a jeho společníků, kteří mají zničit Prsten moci.",
+    entries: [{ date: "2026-03-14", rating: 5, note: "Skvělé budování světa, jedna z nejlepších knih, co jsem četl." }] },
+  { title: "Hobit aneb Cesta tam a zase zpátky", author: "J. R. R. Tolkien", year: 1937, genre: "fantasy", state: "want_to_read",
+    description: "Dobrodružství hobita Bilba Pytlíka, který se vydá s trpaslíky získat poklad hlídaný drakem." },
+  { title: "Duna", author: "Frank Herbert", year: 1965, genre: "scifi", state: "read",
+    description: "Epos o poušti planetě Arrakis, koření melanž a boji o moc.",
+    entries: [
+      { date: "2026-05-02", rating: 5, note: "Politika, ekologie i náboženství v jednom příběhu." },
+      { date: "2026-09-20", rating: 4, note: "Při druhém čtení pomalejší začátek, ale stále výborné." },
     ] },
-  { nazev: "Válka s mloky", autor: "Karel Čapek", rok: 1936, zanr: "scifi", stav: "rozecteno",
-    popis: "Satirický sci-fi román o inteligentních mlocích, kteří se stanou levnou pracovní silou lidstva.",
-    zapisy: [{ datum: "2026-11-10", hodnoceni: 4, poznamka: "Rozečteno do poloviny, překvapivě aktuální satira." }] },
-  { nazev: "Vražda v Orient expresu", autor: "Agatha Christie", rok: 1934, zanr: "detektivka", stav: "precteno",
-    popis: "Hercule Poirot vyšetřuje vraždu v zasněženém vlaku uvízlém na Balkáně.",
-    zapisy: [{ datum: "2026-07-08", hodnoceni: 5, poznamka: "Zakončení jsem opravdu nečekal." }] },
-  { nazev: "Saturnin", autor: "Zdeněk Jirotka", rok: 1942, zanr: "humor", stav: "precteno",
-    popis: "Humorný příběh podivuhodného sluhy Saturnina a jeho pána.",
-    zapisy: [{ datum: "2026-01-25", hodnoceni: 4 }] },
-  { nazev: "Sapiens: Stručné dějiny lidstva", autor: "Yuval Noah Harari", rok: 2011, zanr: "naucna", stav: "rozecteno",
-    popis: "Pohled na dějiny lidského druhu od kamenné doby po současnost.",
-    zapisy: [{ datum: "2026-10-03", hodnoceni: 4, poznamka: "Zajímavé kapitoly o zemědělské revoluci." }] },
-  { nazev: "Malý princ", autor: "Antoine de Saint-Exupéry", rok: 1943, zanr: "pro_deti", stav: "precteno",
-    popis: "Poetický příběh o přátelství a o tom, co je v životě skutečně důležité.",
-    zapisy: [{ datum: "2026-02-14", hodnoceni: 5, poznamka: "Krátké, ale na každé stránce je co číst." }] },
-  { nazev: "Steve Jobs", autor: "Walter Isaacson", rok: 2011, zanr: "biografie", stav: "chci_precist",
-    popis: "Autorizovaná biografie spoluzakladatele Applu." },
-  { nazev: "Pýcha a předsudek", autor: "Jane Austenová", rok: 1813, zanr: "romance", stav: "chci_precist",
-    popis: "Klasický román o Elizabeth Bennetové a panu Darcym." },
+  { title: "Válka s mloky", author: "Karel Čapek", year: 1936, genre: "scifi", state: "reading",
+    description: "Satirický sci-fi román o inteligentních mlocích, kteří se stanou levnou pracovní silou lidstva.",
+    entries: [{ date: "2026-11-10", rating: 4, note: "Rozečteno do poloviny, překvapivě aktuální satira." }] },
+  { title: "Vražda v Orient expresu", author: "Agatha Christie", year: 1934, genre: "crime", state: "read",
+    description: "Hercule Poirot vyšetřuje vraždu v zasněženém vlaku uvízlém na Balkáně.",
+    entries: [{ date: "2026-07-08", rating: 5, note: "Zakončení jsem opravdu nečekal." }] },
+  { title: "Saturnin", author: "Zdeněk Jirotka", year: 1942, genre: "humor", state: "read",
+    description: "Humorný příběh podivuhodného sluhy Saturnina a jeho pána.",
+    entries: [{ date: "2026-01-25", rating: 4 }] },
+  { title: "Sapiens: Stručné dějiny lidstva", author: "Yuval Noah Harari", year: 2011, genre: "nonfiction", state: "reading",
+    description: "Pohled na dějiny lidského druhu od kamenné doby po současnost.",
+    entries: [{ date: "2026-10-03", rating: 4, note: "Zajímavé kapitoly o zemědělské revoluci." }] },
+  { title: "Malý princ", author: "Antoine de Saint-Exupéry", year: 1943, genre: "children", state: "read",
+    description: "Poetický příběh o přátelství a o tom, co je v životě skutečně důležité.",
+    entries: [{ date: "2026-02-14", rating: 5, note: "Krátké, ale na každé stránce je co číst." }] },
+  { title: "Steve Jobs", author: "Walter Isaacson", year: 2011, genre: "biography", state: "want_to_read",
+    description: "Autorizovaná biografie spoluzakladatele Applu." },
+  { title: "Pýcha a předsudek", author: "Jane Austenová", year: 1813, genre: "romance", state: "want_to_read",
+    description: "Klasický román o Elizabeth Bennetové a panu Darcym." },
 ];
 
 async function call(method, path, body) {
@@ -45,15 +45,15 @@ async function call(method, path, body) {
   return response.json();
 }
 
-const sameBook = (a, b) => a.nazev.toLowerCase() === b.nazev.toLowerCase() && a.autor.toLowerCase() === b.autor.toLowerCase();
+const sameBook = (a, b) => a.title.toLowerCase() === b.title.toLowerCase() && a.author.toLowerCase() === b.author.toLowerCase();
 
 async function seed() {
   const { itemList: existing } = await call("GET", "/book/list");
-  for (const { zapisy = [], ...book } of DEMO_BOOKS) {
-    if (existing.some((e) => sameBook(e, book))) { console.log(`skip   ${book.nazev}`); continue; }
+  for (const { entries = [], ...book } of DEMO_BOOKS) {
+    if (existing.some((e) => sameBook(e, book))) { console.log(`skip   ${book.title}`); continue; }
     const created = await call("POST", "/book/create", book);
-    for (const entry of zapisy) await call("POST", "/entry/create", { ...entry, knihaId: created.id });
-    console.log(`added  ${book.nazev} (${zapisy.length} entries)`);
+    for (const entry of entries) await call("POST", "/entry/create", { ...entry, bookId: created.id });
+    console.log(`added  ${book.title} (${entries.length} entries)`);
   }
 }
 
