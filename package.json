@@ -1,7 +1,7 @@
 {
-  "name": "ctenarsky-list-backend",
+  "name": "reader-list-backend",
   "version": "0.1.0",
-  "description": "Backend Čtenářského listu (ACAP Úkol 3): entity Kniha 1-N Zápis, JSON soubory nebo MongoDB, Node.js + Express",
+  "description": "Reader list backend: Book 1-N Entry entities, JSON files or MongoDB, Node.js + Express",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",

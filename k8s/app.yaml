@@ -1,24 +1,24 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
-metadata: {name: ctenarsky-list-data, namespace: architektura-cloudovych-aplikaci}
+metadata: {name: reader-list-data, namespace: architektura-cloudovych-aplikaci}
 spec:
   accessModes: [ReadWriteOnce]
   resources: {requests: {storage: 100Mi}}
 ---
 apiVersion: apps/v1
 kind: Deployment
-metadata: {name: ctenarsky-list-backend, namespace: architektura-cloudovych-aplikaci}
+metadata: {name: reader-list-backend, namespace: architektura-cloudovych-aplikaci}
 spec:
   replicas: 1
   strategy: {type: Recreate}
-  selector: {matchLabels: {app: ctenarsky-list-backend}}
+  selector: {matchLabels: {app: reader-list-backend}}
   template:
-    metadata: {labels: {app: ctenarsky-list-backend}}
+    metadata: {labels: {app: reader-list-backend}}
     spec:
       dnsConfig: {options: [{name: ndots, value: "1"}]}
       containers:
         - name: backend
-          image: registry.damek-soft.eu/jandamek/ctenarsky-list-backend:latest
+          image: registry.damek-soft.eu/jandamek/reader-list-backend:latest
           imagePullPolicy: Always
           ports: [{containerPort: 3000}]
           resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {cpu: 500m, memory: 256Mi}}
@@ -30,19 +30,19 @@ spec:
           volumeMounts: [{name: data, mountPath: /app/data}]
       volumes:
         - name: data
-          persistentVolumeClaim: {claimName: ctenarsky-list-data}
+          persistentVolumeClaim: {claimName: reader-list-data}
 ---
 apiVersion: v1
 kind: Service
-metadata: {name: ctenarsky-list-backend, namespace: architektura-cloudovych-aplikaci}
+metadata: {name: reader-list-backend, namespace: architektura-cloudovych-aplikaci}
 spec:
-  selector: {app: ctenarsky-list-backend}
+  selector: {app: reader-list-backend}
   ports: [{port: 80, targetPort: 3000}]
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: ctenarsky-list-backend-public
+  name: reader-list-backend-public
   namespace: architektura-cloudovych-aplikaci
 spec:
   ingressClassName: nginx
@@ -53,5 +53,5 @@ spec:
     - host: architektura-cloudovych-aplikaci.damek-soft.eu
       http:
         paths:
-          - {path: /book, pathType: Prefix, backend: {service: {name: ctenarsky-list-backend, port: {number: 80}}}}
-          - {path: /entry, pathType: Prefix, backend: {service: {name: ctenarsky-list-backend, port: {number: 80}}}}
+          - {path: /book, pathType: Prefix, backend: {service: {name: reader-list-backend, port: {number: 80}}}}
+          - {path: /entry, pathType: Prefix, backend: {service: {name: reader-list-backend, port: {number: 80}}}}
