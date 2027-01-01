@@ -13,6 +13,7 @@ function createApp({ daos, isbnLookup } = {}) {
   const { bookDao, entryDao } = daos ?? createFsDaos();
   const abl = { book: booksAbl(bookDao, entryDao, isbnLookup), entry: entriesAbl(bookDao, entryDao) };
   const app = express();
+  app.set("query parser", "extended");
   app.use(express.json());
 
   for (const [entity, commands] of Object.entries(COMMANDS)) {
