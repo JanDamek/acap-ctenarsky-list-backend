@@ -2,7 +2,7 @@
 
 Node.js + Express. Default storage = JSON files in `data/` (as in the lecture samples), optionally MongoDB (`STORAGE=mongo`). Two entities: **Book** 1-N **Entry**. Public API without authentication.
 
-Start: `npm install && npm start` (port 3000, override with `PORT`). Verification: `npm run smoke`. Demo data (Czech sample books; the web UI is Czech while the API, code and identifiers are English): `BASE_URL=http://localhost:3000 npm run seed` (through the API, idempotent, never overwrites anything).
+Requires Node.js 22.24 or newer. Start: `npm install && npm start` (port 3000, override with `PORT`). Verification: `npm run smoke`. Demo data (Czech sample books; the web UI is Czech while the API, code and identifiers are English): `BASE_URL=http://localhost:3000 npm run seed` (through the API, idempotent, never overwrites anything).
 
 ## DAO methods (`JsonDao`, `MongoDao` - same interface, all methods are async)
 | Name | Description |
@@ -49,8 +49,8 @@ The storage is selected with the `STORAGE` environment variable:
 
 - **The deployed demo runs on MongoDB (`STORAGE=mongo`):** MongoDB is not part of Kubernetes, it is an external database server outside the cluster; the application runs in Kubernetes, where I do not want persistence inside the pod. The connection is passed via `MONGODB_URI`.
 - **The JSON file solution is submitted as well:** `src/dao/jsonStore.js` (`STORAGE=fs`, the default without configuration) stays in the repository as a full second variant following the lecture samples; switching is only a change of an environment variable, the ABL and the API do not change.
-- **MongoDB DAO:** `MongoDao` implements the same interface as `JsonDao`; verified against MongoDB 7.0 (driver `mongodb` 6.x), all commands of both entities give the same responses as `STORAGE=fs`.
-- **Running against MongoDB:** `docker run -d --name mongo -p 27017:27017 mongo:7` and then `STORAGE=mongo MONGODB_URI=mongodb://localhost:27017/reader_list npm start`.
+- **MongoDB DAO:** `MongoDao` implements the same interface as `JsonDao`; verified against MongoDB 8.3 (driver `mongodb` 8.x), all commands of both entities give the same responses as `STORAGE=fs`.
+- **Running against MongoDB:** `docker run -d --name mongo -p 27017:27017 mongo:8` and then `STORAGE=mongo MONGODB_URI=mongodb://localhost:27017/reader_list npm start`.
 - **DAO abstraction:** the ABL layer (`src/abl/`) never touches the storage directly, it works only through the DAO methods above; the implementation is selected by `createDaos` in `src/dao/index.js`.
 - **Images:** covers are not stored as binary data or files on disk, only a link (`coverUrl`, http/https URL) to the image at the provider is stored. The storage stays small and without file management.
 
